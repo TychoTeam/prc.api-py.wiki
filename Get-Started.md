@@ -1,0 +1,176 @@
+> [!WARNING]
+> You should initialize **ONLY ONE** client per project. Some features may **NOT** function otherwise. Preferably, use a shared file across the project.
+
+###### Get started with the main client.
+```python
+from prc import PRC
+
+client = PRC()
+```
+
+| **Argument**          | **Description**                                                                                                                   |
+|-----------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| `global_key?`         | PRC API global authorization key, if approved ([~apply~](https://apidocs.policeroleplay.community/for-developers/access-requests)). |
+| `default_server_key?` | Set a default client-wide private server key to use for the private server handler.                                               |
+
+***
+
+## Private Server API
+The private server handler allows you to interact with PRC [ER:LC private server HTTP APIs](https://apidocs.policeroleplay.community/for-developers/api-reference).
+
+###### Get started with the server handler using a server key.
+```python
+server = client.get_server()
+```
+
+| **Argument**         | **Default**          | **Description**                                                                             |
+|----------------------|----------------------|---------------------------------------------------------------------------------------------|
+| `server_key?`        | `default_server_key` | Your server API key ([retrieve](https://apidocs.policeroleplay.community/#authentication)). |
+| `ignore_global_key?` | `False`              | Whether to avoid using the global authorization key provided on client initialization.      |
+
+
+By default, all methods in the server handler are cached for `5` seconds. Since most data returned by the API is *not* live data and is usually cached for some durations, this is the approach we recommended going with.  
+
+As the package is designed around a single shared client, the server handler's cached data can and is synced across the client. The example below clarifies this.
+
+```python
+async def one():
+  server = client.get_server("xxx") # MUST be the same private server, even if the key was regenerated.
+  status = await server.get_status()
+  print(server.name) # same as status.name // "My Server"
+
+# ... one()
+
+async def two():
+  server = client.get_server("xxx")
+  print(server.name) # // "My Server"
+
+# ... two()
+```
+
+This will work as long as the same main client is shared, even across different files.  
+
+The server handler can identify and recognize which server each key belongs to, hence even after regenerating a key (via game server settings), the handler will still retrieve the synced data properly.
+
+***
+
+#### Get Server Status
+
+> [!TIP]
+> After fetching server status, you can access most properties directly from the server handler. (e.g. `server.name`)
+
+```python
+async def server.get_status() -> ServerStatus
+```
+
+#### Get Server Players
+
+> [!TIP]
+> After fetching server players, `Server.player_count` and `Server.staff_count` will be updated.
+
+```python
+async def server.get_players() -> List[ServerPlayer]
+```
+
+#### Get Server Join Queue
+
+> [!TIP]
+> After fetching server the join queue, `Server.queue_count` will be updated.
+
+```python
+async def server.get_queue() -> List[QueuedPlayer]
+```
+
+#### Get Server Bans
+
+```python
+async def server.get_bans() -> List[Player]
+```
+
+#### Get Server Spawned Vehicles
+
+> [!TIP]
+> After fetching server vehicles and players (separately), `ServerPlayer.vehicle` will be accessible.
+
+```python
+async def server.get_vehicles() -> List[Vehicle]
+```
+
+***
+
+### Module: Server Logs
+The `server.logs` module allows you to retrieve various logs from the server.
+
+#### Get Access (Join/Leave) Logs
+
+> [!TIP]
+> After running this method, you can access the latest join date for a player at `ServerPlayer.joined_at`. The example below clarifies this.
+> ```python
+> players = await server.get_players()
+> await server.get_access() # you can even get joins AFTER players
+> for player in players:
+>   print(player.joined_at or "no log found :(") # // datetime.datetime(2025, 1, 1, 1, 1, 1, 100000)
+> ```
+
+```python
+async def logs.get_access() -> List[AccessEntry]
+
+```
+
+#### Get Kill Logs
+
+```python
+async def logs.get_kills() -> List[KillEntry]
+```
+
+#### Get Command Logs
+
+```python
+async def logs.get_commands() -> List[CommandEntry]
+```
+
+#### Get Mod Call Logs
+
+```python
+async def logs.get_mod_calls() -> List[ModCallEntry]
+```
+
+***
+
+### Module: Remote Command Execution
+
+> [!NOTE]  
+> This module is relatively large; not all command methods are documented.
+
+The `server.commands` module allows you to interact with the PRC ER:LC server remote command execution API.  
+This module provides built-in methods to run most/all remote-supported commands with convenient argument typing.
+
+###### Examples of built-in command methods.
+```python
+await server.commands.kick(targets=["all"]) # // ":kick all"
+await server.commands.kick(["all"]) # // ":kick all" - same as above, no need to specify parameter names
+await server.commands.pm(targets=["player1", "player2"], text="Hello World!") # // ":pm player1,player2 Hello World!"
+await server.commands.set_time(12) # // ":time 12"
+await server.commands.set_weather(Weather.RAIN) # // ":weather rain"
+```
+
+##### Run a Command Safely
+The module provides a method to run/execute any remote command, even when no built-in method exists (yet).
+
+```python
+async def commands.run(
+    name: CommandName,
+    targets: Optional[List[CommandTargetPlayer]] = None,
+    args: Optional[List[CommandArg]] = None,
+    text: Optional[str] = None,
+)
+```
+
+##### Run a Raw Command
+
+> [!CAUTION]
+> The raw `command` string is sent **AS-IS** to the API **WITH NO** sanitization. Be wary of what you pass in. Consider using `commands.run` or other safer built-in methods instead.
+
+```python
+async def commands._raw(command: str)
+```
