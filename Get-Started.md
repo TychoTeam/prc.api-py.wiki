@@ -1,3 +1,6 @@
+> [!NOTE]
+> Throughout this documentation, we may use question marks to mark fields as `optional?`.
+
 > [!WARNING]
 > You should initialize **ONLY ONE** client per project. Some features may **NOT** function otherwise. Preferably, use a shared file across the project.
 
@@ -8,10 +11,11 @@ from prc import PRC
 client = PRC()
 ```
 
-| **Argument**          | **Description**                                                                                                                   |
-|-----------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| `global_key?`         | PRC API global authorization key, if approved ([apply](https://apidocs.policeroleplay.community/for-developers/access-requests)). |
-| `default_server_key?` | Set a default client-wide private server key to use for the private server handler.                                               |
+| **Parameter**         | **Type** | **Description**                                                                                                                   | **Default**                               |
+|-----------------------|----------|-----------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
+| `global_key?`         | `string` | PRC API global authorization key, if approved ([apply](https://apidocs.policeroleplay.community/for-developers/access-requests)). |                                           |
+| `default_server_key?` | `string` | Set a default client-wide private server key to use for the private server handler.                                               |                                           |
+| `base_url?`           | `string` | The base URL used across the client for requests to the PRC API.                                                                  | `https://api.policeroleplay.community/v1` |
 
 ***
 
