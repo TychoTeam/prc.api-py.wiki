@@ -18,6 +18,20 @@ client = PRC()
 | `base_url?`           | `string` | The base URL used across the client for requests to the PRC API.                                                                  | `https://api.policeroleplay.community/v1` |
 
 ***
+## Game Statistics
+The PRC public game statistics endpoint can be used to retrieve live details about ER:LC. This endpoint is not documented, use at your own risk.
+
+```python
+async def client.get_stats() -> (GameStatistics | None)
+```
+## Reset Global Key
+The client exposes a method that uses the documented PRC global authorization key reset endpoint.
+
+```python
+async def client.reset_key() -> None
+```
+
+After resetting the global authorization key, **all cache will be reset** and the key will be saved to the client.
 
 ## Private Server API
 The private server handler allows you to interact with PRC [ER:LC private server HTTP APIs](https://apidocs.policeroleplay.community/for-developers/api-reference).
