@@ -41,10 +41,10 @@ The private server handler allows you to interact with PRC [ER:LC private server
 server = client.get_server()
 ```
 
-| **Parameter**        | **Type**  | **Description**                                                                             | **Default**          |
-|----------------------|-----------|---------------------------------------------------------------------------------------------|----------------------|
-| `server_key?`        | `string`  | Your server API key ([retrieve](https://apidocs.policeroleplay.community/#authentication)). | `default_server_key` |
-| `ignore_global_key?` | `boolean` | Whether to avoid using the global authorization key provided on client initialization.      | `False`              |
+| **Parameter**        | **Type**  | **Description**                                                                             | **Default**            |
+|----------------------|-----------|---------------------------------------------------------------------------------------------|------------------------|
+| `server_key?`        | `string`  | Your server API key ([retrieve](https://apidocs.policeroleplay.community/#authentication)). | `[default_server_key]` |
+| `ignore_global_key?` | `boolean` | Whether to avoid using the global authorization key provided on client initialization.      | `False`                |
 
 By default, all methods in the server handler are cached for `5` seconds. Since most data returned by the API is *not* live data and is usually cached for some durations, this is the approach we recommended going with.  
 
