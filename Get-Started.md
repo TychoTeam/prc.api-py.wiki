@@ -99,6 +99,15 @@ async def server.get_bans() -> List[Player]
 async def server.get_vehicles() -> List[Vehicle]
 ```
 
+> [!TIP]
+> After fetching server staff, `Server.total_staff_count` will be updated to the total count of unique staff (excluding owner).
+
+### Get All Server Staff
+
+```python
+async def server.get_staff() -> ServerStaff
+```
+
 ***
 
 ### Module: Server Logs
@@ -107,10 +116,10 @@ The `server.logs` module allows you to retrieve various logs from the server.
 #### Get Access (Join/Leave) Logs
 
 > [!TIP]
-> After running this method, you can access the latest join date for a player at `ServerPlayer.joined_at`. The example below clarifies this.
+> After fetching server access logs and players (separately), you can access the latest join date for a player at `ServerPlayer.joined_at`. The example below clarifies this.
 > ```python
 > players = await server.get_players()
-> await server.get_access() # you can even get joins AFTER players
+> await server.logs.get_access() # you can even get joins AFTER players
 > for player in players:
 >   print(player.joined_at or "no log found :(") # // datetime.datetime(2025, 1, 1, 1, 1, 1, 100000)
 > ```
@@ -152,7 +161,7 @@ This module provides built-in methods to run most/all remote-supported commands 
 ```python
 await server.commands.kick(targets=["all"]) # // ":kick all"
 await server.commands.kick(["all"]) # // ":kick all" - same as above, no need to specify parameter names
-await server.commands.pm(targets=["player1", "player2"], text="Hello World!") # // ":pm player1,player2 Hello World!"
+await server.commands.send_pm(targets=["player1", "player2"], text="Hello World!") # // ":pm player1,player2 Hello World!"
 await server.commands.set_time(12) # // ":time 12"
 await server.commands.set_weather(Weather.RAIN) # // ":weather rain"
 ```
