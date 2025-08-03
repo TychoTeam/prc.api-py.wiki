@@ -116,7 +116,7 @@ async def server.get_vehicles() -> List[Vehicle]
 > [!TIP]
 > After fetching server staff, `Server.total_staff_count` will be updated to the total count of unique staff (excluding owner).
 
-### Get All Server Staff
+#### Get All Server Staff
 
 ```python
 async def server.get_staff() -> ServerStaff
