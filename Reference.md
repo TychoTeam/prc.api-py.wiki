@@ -101,7 +101,7 @@ async def server.get_queue() -> List[QueuedPlayer]
 #### Get Server Bans
 
 > [!WARNING]
-> Unfortunately, the API does not support pagination. Bans may include **thousands** of entries. While it makes things easier it can use up bandwidth pretty fast (a popular, heavily moderated private server with >15,000 bans can reach 200+ KBs per request).
+> Unfortunately, the API does not support pagination. Bans may include **thousands** of entries. While it makes things easier it can use up bandwidth pretty fast (a popular, heavily moderated private server with >15,000 bans can reach 300+ KBs per request).
 
 ```python
 async def server.get_bans() -> List[Player]
@@ -116,7 +116,31 @@ async def server.get_bans() -> List[Player]
 async def server.get_vehicles() -> List[Vehicle]
 ```
 
+Vehicles in the API are a nightmare to work with. Thankfully, we spent some time and gathered a list of all vehicle names and models and put it in 2 extremely useful string literals. This adds support for [IntelliSense](https://code.visualstudio.com/docs/editing/intellisense). We have also implemented a parser that handles most edge-cases to make this list as accurate as possible.  
+
+<img width="878" height="327" alt="image" src="https://github.com/user-attachments/assets/533cf9cc-2835-47b3-8980-009511db79ed" />
+
+A private server can have up to `max_players * 2` vehicles. Every player can have 2 vehicles; 1 primary, 1 secondary.  
+
+**Terminology**
+- The *full name* is the vehicle's unique release name (e.g. `1977 Arrow Phoenix Nationals`).
+- The *model* is the vehicle's *possibly shared* model name, models *may* have multiple releases (e.g. `Arrow Phoenix Nationals`).
+- The *year* is the vehicle's "real" release year, it differentiates between a model's different releases (e.g. `1977`).
+- A *primary* vehicle includes all vehicles in the game except *secondary* vehicles.
+- A *secondary* vehicle is a vehicle that can be spawned alongside the *primary* vehicle, it includes ATVs, UTVs, the lawn mower and such.  
+
+All vehicles will always have both a full name and a model. Some may not contain a year, meaning both the full name and the model will be equal.  
+Vehicles are not unique in a private server. Vehicles are only unique to the vehicle owner.  
+
+**The vehicles class can be used to:**  
+1. check for specific vehicles - `vehicle.full_name == "2025 Pea Car"`
+2. check for vehicle models - `vehicle.model == "Chevlon Camion PPV"` (matches all 3+ releases; 2000, 2008, etc.)
+3. check for prestige (aka. exotic) vehicles - `vehicle.is_prestige() # True/False`.
+
 #### Get All Server Staff
+
+> [!WARNING]
+> This method uses an endpoint that is marked as **deprecated**. Use at your own risk.
 
 > [!TIP]
 > After fetching server staff, `Server.total_staff_count` will be updated to the total count of unique staff (excluding owner).
@@ -124,6 +148,8 @@ async def server.get_vehicles() -> List[Vehicle]
 ```python
 async def server.get_staff() -> ServerStaff
 ```
+
+The player lists used in the different permission levels are not unique. A player may be a moderator, administrator and even a co-owner - all at the same time. The package does not change how the API does this, but we added a handy `count()` method to quickly count all unique staff.  
 
 ***
 
