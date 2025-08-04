@@ -1,7 +1,7 @@
 `prc.api` is an asynchronous Python wrapper for the Police Roleplay Community (PRC) API.  
 It provides a convenient way to interact with PRC APIs, including the [private server APIs](https://apidocs.policeroleplay.community) for ER:LC.
 
-### 📖 [Get Started](https://github.com/TychoTeam/prc.api-py/wiki/Get-Started) | [Model Reference](https://github.com/TychoTeam/prc.api-py/wiki/Model-Reference) | [PyPI](https://pypi.org/project/prc.api)
+### 📖 [Reference](https://github.com/TychoTeam/prc.api-py/wiki/Reference) | [PyPI](https://pypi.org/project/prc.api)
 
 ## Features
 
