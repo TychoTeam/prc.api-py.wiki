@@ -118,7 +118,7 @@ async def server.get_vehicles() -> List[Vehicle]
 
 Vehicles in the API are a nightmare to work with. Thankfully, we spent some time and gathered a list of all vehicle names and models and put it in 2 extremely useful string literals. This adds support for [IntelliSense](https://code.visualstudio.com/docs/editing/intellisense). We have also implemented a parser that handles most edge-cases to make this list as accurate as possible.  
 
-<img width="878" height="327" alt="image" src="https://github.com/user-attachments/assets/533cf9cc-2835-47b3-8980-009511db79ed" />
+<img width="766" height="333" alt="image" src="https://github.com/user-attachments/assets/1835fb42-d279-4230-9cc6-ad583aacd175" />
 
 A private server can have up to `max_players * 2` vehicles. Every player can have 2 vehicles; 1 primary, 1 secondary.  
 
