@@ -46,7 +46,7 @@ server = client.get_server()
 | `server_key?`        | `string`  | Your server API key ([retrieve](https://apidocs.policeroleplay.community/#authentication)). | `[default_server_key]` |
 | `ignore_global_key?` | `boolean` | Whether to avoid using the global authorization key provided on client initialization.      | `False`                |
 
-By default, all methods in the server handler are cached for `5` seconds. Since most data returned by the API is *not* live data and is usually cached for some durations, this is the approach we recommended going with.  
+By default, all methods in the server handler are cached for `3` seconds. Since most data returned by the API is *not* live data and is usually cached for some durations, this is the approach we recommended going with.  
 
 As the package is designed around a single shared client, the server handler's cached data can and is synced across the client. The example below clarifies this.
 
@@ -100,6 +100,9 @@ async def server.get_queue() -> List[QueuedPlayer]
 
 #### Get Server Bans
 
+> [!WARN]
+> Unfortunately, the API does not support pagination. Bans may include **thousands** of entries. While it makes things easier it can use up bandwidth pretty fast (a popular, heavily moderated private server with >15,000 bans can reach 200+ KBs per request).
+
 ```python
 async def server.get_bans() -> List[Player]
 ```
@@ -113,10 +116,10 @@ async def server.get_bans() -> List[Player]
 async def server.get_vehicles() -> List[Vehicle]
 ```
 
+#### Get All Server Staff
+
 > [!TIP]
 > After fetching server staff, `Server.total_staff_count` will be updated to the total count of unique staff (excluding owner).
-
-#### Get All Server Staff
 
 ```python
 async def server.get_staff() -> ServerStaff
