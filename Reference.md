@@ -100,7 +100,7 @@ async def server.get_queue() -> List[QueuedPlayer]
 
 #### Get Server Bans
 
-> [!WARN]
+> [!WARNING]
 > Unfortunately, the API does not support pagination. Bans may include **thousands** of entries. While it makes things easier it can use up bandwidth pretty fast (a popular, heavily moderated private server with >15,000 bans can reach 200+ KBs per request).
 
 ```python
