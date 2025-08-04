@@ -33,7 +33,7 @@ async def client.reset_key() -> None
 
 After resetting the global authorization key, **all cache will be reset** and the key will be saved to the client.
 
-## Private Server API
+## Private Servers
 The private server handler allows you to interact with PRC [ER:LC private server HTTP APIs](https://apidocs.policeroleplay.community/for-developers/api-reference).
 
 ###### Get started with the server handler using a server key.
@@ -154,6 +154,37 @@ async def logs.get_kills() -> List[KillEntry]
 ```python
 async def logs.get_commands() -> List[CommandEntry]
 ```
+
+Commands are a very advanced topic, probably the most. This is mostly due to how user input can be very random and not much sanitization is done by the game, hence parsing it perfectly is very challenging. `CommandEntry`s tries to do exactly that.  
+Each command log entry contains an author, entry logging date/time, and a `Command`.  
+
+A `Command` contains the following:  
+ 1. `name`: fully typed (string literal) command name, always lowercase (e.g. `:ban Player`, command name is `ban`)
+ 2. a list of `targets?`: all players that were targeted by the command (e.g. `:ban Player`, `Player` is the target; `:kick Player1,Player2`, `Player1` and `Player2` are the 2 targets), targets use a helpful `CommandTarget` class
+ 3. a list of `args?`: arguments used in the command; can be a `CommandTarget` (only in `:tp`), a `Weather` enum (only in `:weather`), a `FireType` enum (only in fire-related commands), a 1-word string (mostly for invalid input since no command accepts a string argument, e.g. `:weather SUNSHINE`, argument is `SUNSHINE`), or an integer (e.g. `:time 12`, argument is `12`)
+ 4. `full_content`: the original unmodified command string (e.g. `:ban Player and whatever text the command contained`)
+ 5. `text?`: any text used in the command that is not a target or an argument (e.g. `:pm Player this is a message!`, `this is a message!` is the command text).  
+
+A `CommandTarget` is a useful class with some helpful utilities.  
+It most importantly contains the following:  
+ - `original`: the exact target as mentioned in the command (e.g. `:ban Player`, `original` is `Player`), it is separated into;
+ - `referenced_name?`: the referenced player name (e.g. `Player`), if any
+ - `referenced_id?`: this is only set in supported commands (`ban`, `mod` and a few others), it is the referenced player ID (in this case `None`, but in `:ban 1` the ID would be `1` and no referenced name is set).  
+They may both be set together if the target is the command author (supported commands only).  
+
+
+**These examples may help clarify the terms used and how they are parsed:**  
+1. `:kick Player` - `kick` is the *command name*, `Player` is the first and only *target*, no *arguments*, no *text*
+2. `:kick Player was being rude` - `kick` is the *command name*, `Player` is the first and only *target*, no *arguments*, `was being rude` is the *text*
+3. `:kick Player1,Player2,Player3` - `kick` is the *command name*, `[Player1, Player2, Player3]` are the 3 *targets*, no *arguments*, no *text*  
+4. `:time 12` - `time` is the *command name*, no *targets*, `12` is the first and only *argument* (typed as an integer), no *text*
+5. `:weather rain` - `weather` is the *command name*, no *targets*, `rain` is the first and only *argument* (typed as an enum; `Weather.RAIN`), no *text*
+6. A bad command (those still make it through to logs!) `:weather hello hey hi` - `weather` is the *command name*, no *targets*, unfortunately `hello` will be the first and only *argument* (typed as a string), `hey hi` is the *text*.  
+
+And to clarify command targets:  
+1. `:kick Player` - `Player` is the *original* text and the *referenced name*, no *referenced ID*
+2. `:kick 1` - `1` is the *original* text, no *referenced name*, `1` is also the *referenced ID*
+3. `:heal me` or `:heal` - both target the command *author* (e.g. named `Player` with ID `1`), hence; `me` is in both cases the *original* text, `Player` is the *referenced name*, `1` is the *referenced ID*
 
 #### Get Mod Call Logs
 
