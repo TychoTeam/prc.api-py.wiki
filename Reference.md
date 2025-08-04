@@ -36,7 +36,7 @@ After resetting the global authorization key, **all cache will be reset** and th
 ## Private Servers
 The private server handler allows you to interact with PRC [ER:LC private server HTTP APIs](https://apidocs.policeroleplay.community/for-developers/api-reference).
 
-###### Get started with the server handler using a server key.
+###### Get started with the server handler.
 ```python
 server = client.get_server()
 ```
