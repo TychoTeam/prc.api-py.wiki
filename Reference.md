@@ -291,7 +291,7 @@ handler = client.webhooks
 async def handler.parse(
     *,
     embed: object,
-) -> List[WebhookMessage]
+) -> WebhookMessage
 ```
 ```python
 @overload
@@ -300,7 +300,7 @@ async def handler.parse(
     title: str,
     description: str,
     footer: str,
-) -> List[WebhookMessage]
+) -> WebhookMessage
 ```
 
 The message parser has 2 overloads so that you can either pass in the full `embed` (if using `discord.py` or similar packages) or the `title`, `description` and `footer` directly. The `embed` object must have the attributes `title`, `description` and `footer.text` (nested).
