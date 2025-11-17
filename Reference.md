@@ -255,8 +255,9 @@ The module provides a method to run/execute any remote command, even when no bui
 ```python
 async def commands.run(
     name: CommandName,
-    targets: Optional[List[CommandTargetPlayer]] = None,
-    args: Optional[List[CommandArg]] = None,
+    *,
+    targets: Optional[Sequence[CommandTargetPlayerNameOrId]] = None,
+    args: Optional[List[Union[CommandArg, Player]]] = None,
     text: Optional[str] = None,
 )
 ```
@@ -269,3 +270,37 @@ async def commands.run(
 ```python
 async def commands._raw(command: str)
 ```
+
+***
+## Webhooks
+The webhook message handler allows you to interact with PRC ER:LC's private server webhook messages. These webhook messages can be configured to be sent to a webhook URL. Currently, the only supported platform is [Discord](https://discord.com/).  
+
+With [Discord's Developer platform](https://discord.dev/), you can either listen for webhook messages via websockets ([Discord Gateway](https://discord.com/developers/docs/events/gateway)) or by fetching via HTTP (Discord REST API) with the 2 most popular options being:
+- querying the Discord webhook's target channel [message history](https://discord.com/developers/docs/resources/message#get-channel-messages), or
+- [fetching the webhook message](https://discord.com/developers/docs/resources/webhook#get-webhook-message) if you somehow got the message ID.
+
+###### Get started with the webhook handler.
+```python
+handler = client.webhooks
+```
+
+#### Parse Webhook Message
+
+```python
+@overload
+async def handler.parse(
+    *,
+    embed: object,
+) -> List[WebhookMessage]
+```
+```python
+@overload
+async def handler.parse(
+    *,
+    title: str,
+    description: str,
+    footer: str,
+) -> List[WebhookMessage]
+```
+
+The message parser has 2 overloads so that you can either pass in the full `embed` (if using `discord.py` or similar packages) or the `title`, `description` and `footer` directly. The `embed` object must have the attributes `title`, `description` and `footer.text` (nested).
