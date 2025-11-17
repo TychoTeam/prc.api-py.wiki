@@ -1,5 +1,7 @@
+This reference applies to the latest version **ONLY**.
+
 > [!NOTE]
-> Throughout this documentation, we may use question marks to mark fields as `optional?`.
+> Throughout this documentation, we use question marks to mark fields as `optional?`.
 
 > [!WARNING]
 > You should initialize **ONLY ONE** client per project. Some features may **NOT** function otherwise. Preferably, use a shared file across the project.
@@ -11,19 +13,12 @@ from prc import PRC
 client = PRC()
 ```
 
-| **Parameter**         | **Type** | **Description**                                                                                                                   | **Default**                               |
-|-----------------------|----------|-----------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
-| `global_key?`         | `string` | PRC API global authorization key, if approved ([apply](https://apidocs.policeroleplay.community/for-developers/access-requests)). |                                           |
-| `default_server_key?` | `string` | Set a default client-wide private server key to use for the private server handler.                                               |                                           |
-| `base_url?`           | `string` | The base URL used across the client for requests to the PRC API.                                                                  | `https://api.policeroleplay.community/v1` |
+| **Parameter**         | **Type** | **Description**                                                                                                                                      |
+|-----------------------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `global_key?`         | `string` | PRC API global authorization key, if approved ([large-scale app program](https://apidocs.policeroleplay.community/for-developers/large-scale-apps)). |
+| `default_server_key?` | `string` | Set a default client-wide private server key to use for the private server handler.                                                                  |
 
 ***
-## Game Statistics
-The PRC public game statistics endpoint can be used to retrieve live details about ER:LC. This endpoint is not documented, use at your own risk.
-
-```python
-async def client.get_stats() -> (GameStatistics | None)
-```
 ## Reset Global Key
 The client exposes a method that uses the documented PRC global authorization key reset endpoint.
 
@@ -50,6 +45,8 @@ By default, all methods in the server handler are cached for `3` seconds. Since 
 
 As the package is designed around a single shared client, the server handler's cached data can and is synced across the client. The example below clarifies this.
 
+As the package is built around a single shared client instance, any data cached by a server handler is automatically shared across all parts of the application that use that client. The example below clarifies this.
+
 ```python
 async def one():
   server = client.get_server("xxx") # MUST be the same private server, even if the key was regenerated.
@@ -67,7 +64,7 @@ async def two():
 
 This will work as long as the same main client is shared, even across different files.  
 
-The server handler can identify and recognize which server each key belongs to, hence even after regenerating a key (via game server settings), the handler will still retrieve the synced data properly.
+Each server key is assigned a unique ID on generation. The server handler recognizes this unique ID and uses it in its cache; after regenerating a server key (via game server settings) and retrieving the server handler, all data will be properly cached.
 
 ***
 
@@ -116,21 +113,22 @@ async def server.get_bans() -> List[Player]
 async def server.get_vehicles() -> List[Vehicle]
 ```
 
-Vehicles in the API are a nightmare to work with. Thankfully, we spent some time and gathered a list of all vehicle names and models and put it in 2 extremely useful string literals. This adds support for [IntelliSense](https://code.visualstudio.com/docs/editing/intellisense). We have also implemented a parser that handles most edge-cases to make this list as accurate as possible.  
+Vehicles in the API are a nightmare to work with. Thankfully, we spent some time and gathered a list of all vehicle names and models and put it in 2 extremely useful string literals. This adds support for [IntelliSense](https://code.visualstudio.com/docs/editing/intellisense) [+ other code completion]. We have also implemented a parser that handles most edge-cases to make this list as accurate as possible.  
 
 <img width="766" height="333" alt="image" src="https://github.com/user-attachments/assets/1835fb42-d279-4230-9cc6-ad583aacd175" />
 
-A private server can have up to `max_players * 2` vehicles. Every player can have 2 vehicles; 1 primary, 1 secondary.  
+A private server can have up to `max_players * 2` vehicles. Every player can have up to 2 vehicles; 1 primary, 1 secondary.  
 
 **Terminology**
-- The *full name* is the vehicle's unique release name (e.g. `1977 Arrow Phoenix Nationals`).
-- The *model* is the vehicle's *possibly shared* model name, models *may* have multiple releases (e.g. `Arrow Phoenix Nationals`).
+- The *full name* is the vehicle's full, unique release name (e.g. `1977 Arrow Phoenix Nationals`).
+- The *model* is the vehicle's *possibly shared* model name, a model *may* have multiple releases (e.g. `Arrow Phoenix Nationals`).
 - The *year* is the vehicle's "real" release year, it differentiates between a model's different releases (e.g. `1977`).
 - A *primary* vehicle includes all vehicles in the game except *secondary* vehicles.
 - A *secondary* vehicle is a vehicle that can be spawned alongside the *primary* vehicle, it includes ATVs, UTVs, the lawn mower and such.  
 
 All vehicles will always have both a full name and a model. Some may not contain a year, meaning both the full name and the model will be equal.  
-Vehicles are not unique in a private server. Vehicles are only unique to the vehicle owner.  
+Vehicles are not unique within a private server; a server may have multiple vehicles with the same full name, model and such.  
+Vehicles are only unique to the vehicle owner.  
 
 **The vehicles class can be used to:**  
 1. check for specific vehicles - `vehicle.full_name == "2025 Pea Car"`
@@ -159,7 +157,7 @@ The `server.logs` module allows you to retrieve various logs from the server.
 #### Get Access (Join/Leave) Logs
 
 > [!TIP]
-> After fetching server access logs and players (separately), you can access the latest join date for a player at `ServerPlayer.joined_at`. The example below clarifies this.
+> After fetching server access logs and server players (separately), you can access the latest join date for a player at `ServerPlayer.joined_at`. The example below clarifies this.
 > ```python
 > players = await server.get_players()
 > await server.logs.get_access() # you can even get joins AFTER players
@@ -184,23 +182,34 @@ async def logs.get_kills() -> List[KillEntry]
 async def logs.get_commands() -> List[CommandEntry]
 ```
 
-Commands are a very advanced topic, probably the most. This is mostly due to how user input can be very random and not much sanitization is done by the game, hence parsing it perfectly is very challenging. `CommandEntry`s tries to do exactly that.  
-Each command log entry contains an author, entry logging date/time, and a `Command`.  
+Commands can be hard to work with. This is mostly due to how user input can be quite literally *anything* and not much sanitization is done by the game, hence parsing it perfectly is very challenging. `CommandEntry`s tries to do exactly that.  
+Each `CommandEntry` contains the author, entry log date/time, and a `Command` instance.  
 
-A `Command` contains the following:  
- 1. `name`: fully typed (string literal) command name, always lowercase (e.g. `:ban Player`, command name is `ban`)
- 2. a list of `targets?`: all players that were targeted by the command (e.g. `:ban Player`, `Player` is the target; `:kick Player1,Player2`, `Player1` and `Player2` are the 2 targets), targets use a helpful `CommandTarget` class
- 3. a list of `args?`: arguments used in the command; can be a `CommandTarget` (only in `:tp`), a `Weather` enum (only in `:weather`), a `FireType` enum (only in fire-related commands), a 1-word string (mostly for invalid input since no command accepts a string argument, e.g. `:weather SUNSHINE`, argument is `SUNSHINE`), or an integer (e.g. `:time 12`, argument is `12`)
- 4. `full_content`: the original unmodified command string (e.g. `:ban Player and whatever text the command contained`)
- 5. `text?`: any text used in the command that is not a target or an argument (e.g. `:pm Player this is a message!`, `this is a message!` is the command text).  
+> [!NOTE]
+> While `Command` is shared between the server and webhook handlers, the parsing logic will vary. The package automatically handles this as command logs and webhook messages use different formatting.  
 
-A `CommandTarget` is a useful class with some helpful utilities.  
-It most importantly contains the following:  
- - `original`: the exact target as mentioned in the command (e.g. `:ban Player`, `original` is `Player`), it is separated into;
- - `referenced_name?`: the referenced player name (e.g. `Player`), if any
- - `referenced_id?`: this is only set in supported commands (`ban`, `mod` and a few others), it is the referenced player ID (in this case `None`, but in `:ban 1` the ID would be `1` and no referenced name is set).  
-They may both be set together if the target is the command author (supported commands only).  
+> [!TIP]
+> Wherever possible, use the webhook handler to handle incoming server commands rather than command logs. Command execution webhooks offer much cleaner and predictable formats, but both are still far from perfect (due to the API's design).  
 
+##### `Command` Structure
+
+| Property       | Type              | Description                                                | Example                                        |
+|----------------|-------------------|------------------------------------------------------------|------------------------------------------------|
+| `name`         | `Literal[string]` | Fully typed command name. Always lowercase.                | `":ban Player"` = `"ban"`                      |
+| `full_content` | `string`          | Original unmodified command string.                        | `":ban Player for griefing"`                   |
+| `targets?`     | `CommandTarget[]` | List of targeted players. Only in supported commands.      | `":kick P1,P2"` = [`"P1"`, `"P2"`]             |
+| `args?`        | `CommandArg[]`    | Command arguments. Parsing depends on the command.         | `":time 12"` = `12`                            |
+| `text?`        | `string`          | Extra command text not parsed as target(s) or argument(s). | `":pm Player hello there!"` = `"hello there!"` |
+
+##### `CommandTarget` Structure
+
+| Property           | Type      | Description                                                       | Example                        |
+|--------------------|-----------|-------------------------------------------------------------------|--------------------------------|
+| `original`         | `string`  | Exact target text as inputted.                                    | `"Player1"`                    |
+| `referenced_name?` | `string?` | Extracted player name, if any. May be a partial or full username. | `":ban Player1"` = `"Player1"` |
+| `referenced_id?`   | `int?`    | Extracted player ID (supported commands only).                    | `":ban 42"` = `42`             |
+
+`referenced_name` and `referenced_id` are mutually exclusive except when the target is the command author (parsing happens based on the command).  
 
 **These examples may help clarify the terms used and how they are parsed:**  
 1. `:kick Player` - `kick` is the *command name*, `Player` is the first and only *target*, no *arguments*, no *text*
