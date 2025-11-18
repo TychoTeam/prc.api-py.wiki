@@ -125,7 +125,7 @@ A private server can have up to `max_players * 2` vehicles. Every player can hav
 - The *year* is the vehicle's "real" release year, it differentiates between a model's different releases (e.g. `1977`).
 - A *primary* vehicle includes all vehicles in the game except *secondary* vehicles.
 - A *secondary* vehicle is a vehicle that can be spawned alongside the *primary* vehicle, it includes ATVs, UTVs, the lawn mower and such.
-- A *standard* texture is a default game texture with any default department text (e.g. `Ghost` texture; includes fictional text). All standard textures are *default* textures but not all *default* textures are standard. *Default* textures include standard and non-standard textures (e.g. `Undercover` texture; no fictional text).  
+- A *fictional* texture is a default game texture with any fictional department text (e.g. `Ghost` texture; has fictional text). All fictional textures are *default* textures but not all *default* textures are fictional. *Default* textures include fictional and non-fictional textures (e.g. `Undercover` texture; no fictional text).  
 
 
 All vehicles will always have both a full name and a model. Some may not contain a year, meaning both the full name and the model will be equal.  
