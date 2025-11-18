@@ -1,4 +1,4 @@
-This reference applies to the latest version **ONLY**.
+This reference documents the latest version **ONLY**.
 
 > [!NOTE]
 > Throughout this documentation, we use question marks to mark fields as `optional?`.
@@ -303,4 +303,8 @@ async def handler.parse(
 ) -> WebhookMessage
 ```
 
-The message parser has 2 overloads so that you can either pass in the full `embed` (if using `discord.py` or similar packages) or the `title`, `description` and `footer` directly. The `embed` object must have the attributes `title`, `description` and `footer.text` (nested).
+The message parser has 2 overloads so that you can either pass in the full `embed` (if using `discord.py` or similar packages) or the `title`, `description` and `footer` directly. The `embed` object must have the attributes `title`, `description` and `footer.text` (nested).  
+
+The webhook handler has other helpful methods, notably:
+- `Webhooks.safe_parse` - parse a message does without raising any exception
+- `Webhooks.is_valid` - check whether any input data is valid webhook message data
