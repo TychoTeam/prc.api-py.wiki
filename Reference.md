@@ -361,7 +361,7 @@ The webhook handler has other helpful methods, notably:
 
 ***
 
-## Webhook Events
+## Webhook Event Types
 The library includes payload types for ER:LC's [Event Webhook](https://apidocs.policeroleplay.community/for-developers/v2-api-reference/event-webhook) endpoint. This URL will receive real-time `POST` requests that contain a body pertaining to certain supported events from the in-game server.  
 
 You can import all tested payloads as well as the `PUBLIC_KEY` from `prc.api_types.events`. The example below clarifies this:
