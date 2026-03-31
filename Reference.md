@@ -23,35 +23,38 @@ client = PRC()
 The client exposes a method that uses the documented PRC global authorization key reset endpoint.
 
 ```python
-async def client.reset_key() -> None
+async def client.reset_key() -> str
 ```
 
-After resetting the global authorization key, **all cache will be reset** and the key will be saved to the client.
+> [!WARNING]
+> You **MUST** implement logic to store the new key outside of the running process to avoid permanently losing your global authorization key.
+
+After resetting the global authorization key, the new key will be saved to the client.
 
 ## Private Servers
-The private server handler allows you to interact with PRC [ER:LC private server HTTP APIs](https://apidocs.policeroleplay.community/for-developers/api-reference).
+The private server handler allows you to interact with PRC [ER:LC private server HTTP APIs](https://apidocs.policeroleplay.community/for-developers/v2-api-reference).
 
 ###### Get started with the server handler.
 ```python
 server = client.get_server()
 ```
 
-| **Parameter**        | **Type**  | **Description**                                                                             | **Default**            |
-|----------------------|-----------|---------------------------------------------------------------------------------------------|------------------------|
-| `server_key?`        | `string`  | Your server API key ([retrieve](https://apidocs.policeroleplay.community/#authentication)). | `[default_server_key]` |
-| `ignore_global_key?` | `boolean` | Whether to avoid using the global authorization key provided on client initialization.      | `False`                |
+| **Parameter**        | **Type**  | **Description**                                                                                                  | **Default**            |
+|----------------------|-----------|------------------------------------------------------------------------------------------------------------------|------------------------|
+| `server_key?`        | `string`  | Your server API key ([retrieve](https://apidocs.policeroleplay.community/#authentication)).                      | `[default_server_key]` |
+| `ephemeral_ttl?`     | `float`   | How long, in seconds, ephemeral results (i.e, cached responses) are kept before expiring. Set to `0` to disable. | `0`                    |
+| `ignore_global_key?` | `boolean` | Whether to avoid using the global authorization key provided on client initialization.                           | `False`                |
 
-By default, all methods in the server handler are cached for `3` seconds. Since most data returned by the API is *not* live data and is usually cached for some durations, this is the approach we recommended going with.  
 
-As the package is designed around a single shared client, the server handler's cached data can and is synced across the client. The example below clarifies this.
+By default, all methods in the server handler are cached for `1` second. Since most data returned by the API is *not* live data and is usually cached for certain duration, this is the approach we recommended going with.  
 
-As the package is built around a single shared client instance, any data cached by a server handler is automatically shared across all parts of the application that use that client. The example below clarifies this.
+As the package is built around a single shared client instance, any data cached by a server handler is automatically shared across all parts of the application that uses the same client. The example below clarifies this.
 
 ```python
 async def one():
   server = client.get_server("xxx") # MUST be the same private server, even if the key was regenerated.
-  status = await server.get_status()
-  print(server.name) # same as status.name // "My Server"
+  query = await server.get_info()
+  print(server.name) # same as query.name // "My Server"
 
 # ... one()
 
@@ -64,9 +67,33 @@ async def two():
 
 This will work as long as the same main client is shared, even across different files.  
 
-Each server key is assigned a unique ID on generation. The server handler recognizes this unique ID and uses it in its cache; after regenerating a server key (via game server settings) and retrieving the server handler, all data will be properly cached.
+Each ER:LC *server* is assigned a unique ID on generation. This unique ID is the non-secret part of the *server key*. The server handler recognizes this unique ID and uses it in its cache; after regenerating a server key (via game server settings) and retrieving the server handler, all data will be properly cached PER server; not per key.
 
 ***
+
+All fetching methods internally use `get_info`. This means that when fetching ANY type of data, the following information will always be up-to-date:
+
+- `server.name`
+- `server.owner`
+- `server.co_owners`
+- `server.player_count`
+- `server.max_players`
+- `server.join_code`
+- `server.account_requirement`
+- `server.team_balance`.
+
+#### Get Server Information
+
+> [!TIP]
+> After fetching server info, you can access most properties directly from the server handler. (e.g. `server.name`)
+
+```python
+async def server.get_info() -> ServerQuery
+```
+
+You can toggle certain data types to be returned in the query or set `all` to `True` to return all server data in one request. The returned `ServerQuery` will include all data types you have toggled, which will otherwise be set to `None`.
+
+This method will make only 1 request, practically allowing you to make batch requests.
 
 #### Get Server Status
 
@@ -83,8 +110,10 @@ async def server.get_status() -> ServerStatus
 > After fetching server players, `Server.player_count` and `Server.staff_count` will be updated.
 
 ```python
-async def server.get_players() -> List[ServerPlayer]
+async def server.get_players() -> ServerPlayerList
 ```
+
+`ServerPlayerList` is a custom `List` that implements useful helpers such as `find_player` and more.
 
 #### Get Server Join Queue
 
@@ -92,17 +121,24 @@ async def server.get_players() -> List[ServerPlayer]
 > After fetching server the join queue, `Server.queue_count` will be updated.
 
 ```python
-async def server.get_queue() -> List[QueuedPlayer]
+async def server.get_queue() -> QueuedPlayerList
 ```
+
+`QueuedPlayerList` is a custom `List` that implements useful helpers such as `find_player`.
 
 #### Get Server Bans
 
 > [!WARNING]
-> Unfortunately, the API does not support pagination. Bans may include **thousands** of entries. While it makes things easier it can use up bandwidth pretty fast (a popular, heavily moderated private server with >15,000 bans can reach 300+ KBs per request).
+> This method uses the v1 API, which is in maintenance mode. The v1 API may be discontinued in the future.
+
+> [!CAUTION]
+> Unfortunately, the API does not support pagination. Bans may include **thousands** of entries. While it makes things easier it can use up bandwidth pretty fast (a popular, heavily moderated private server with >15,000 bans can reach 300+ KBs per request). Use cautiously.
 
 ```python
-async def server.get_bans() -> List[Player]
+async def server.get_bans() -> PlayerList
 ```
+
+`PlayerList` is a custom `List` that implements useful helpers such as `find_player`.
 
 #### Get Server Spawned Vehicles
 
@@ -110,10 +146,12 @@ async def server.get_bans() -> List[Player]
 > After fetching server vehicles and players (separately), `ServerPlayer.vehicle` will be accessible.
 
 ```python
-async def server.get_vehicles() -> List[Vehicle]
+async def server.get_vehicles() -> VehicleList
 ```
 
-Vehicles in the API are a nightmare to work with. Thankfully, we spent some time and gathered a list of all vehicle names and models and put it in 2 extremely useful string literals. This adds support for [IntelliSense](https://code.visualstudio.com/docs/editing/intellisense) [+ other code completion]. We have also implemented a parser that handles most edge-cases to make this list as accurate as possible.  
+`VehicleList` is a custom `List` that implements useful helpers such as `by_owner`.
+
+Vehicles in the API are a nightmare to work with. Thankfully, we spent some time and gathered a list of all vehicle names and models for strong typing support. This adds support for [IntelliSense](https://code.visualstudio.com/docs/editing/intellisense) [+ other code completion]. We have also implemented a parser that handles most edge-cases to make this list as accurate as possible.  
 
 <img width="766" height="333" alt="image" src="https://github.com/user-attachments/assets/1835fb42-d279-4230-9cc6-ad583aacd175" />
 
@@ -132,6 +170,8 @@ All vehicles will always have both a full name and a model. Some may not contain
 Vehicles are not unique within a private server; a server may have multiple vehicles with the same full name, model and such.  
 Vehicles are only unique to the vehicle owner.  
 
+Vehicle plates are not unique within a server.  
+
 **The vehicles class can be used to:**  
 1. check for specific vehicles - `vehicle.full_name == "2025 Pea Car"`
 2. check for vehicle models - `vehicle.model == "Chevlon Camion PPV"` (matches all 3+ releases; 2000, 2008, etc.)
@@ -139,17 +179,14 @@ Vehicles are only unique to the vehicle owner.
 
 #### Get All Server Staff
 
-> [!WARNING]
-> This method uses an endpoint that is marked as **deprecated**. Use at your own risk.
-
 > [!TIP]
-> After fetching server staff, `Server.total_staff_count` will be updated to the total count of unique staff (excluding owner).
+> After fetching server staff, `Server.total_staff_count` will be updated to the total count of unique staff (including owner).
 
 ```python
 async def server.get_staff() -> ServerStaff
 ```
 
-The player lists used in the different permission levels are not unique. A player may be a moderator, administrator and even a co-owner - all at the same time. The package does not change how the API does this, but we added a handy `count()` method to quickly count all unique staff.  
+The player lists used in the different permission levels are not unique. A player may be a moderator, administrator and even a co-owner - all at the same time. The package does not change how the API works, but we added a handy `count` method to quickly count all unique staff as well as many useful helpers that allow you to access exactly what you want (e.g. `find_player` to get a player's highest permission).  
 
 ***
 
@@ -161,8 +198,9 @@ The `server.logs` module allows you to retrieve various logs from the server.
 > [!TIP]
 > After fetching server access logs and server players (separately), you can access the latest join date for a player at `ServerPlayer.joined_at`. The example below clarifies this.
 > ```python
-> players = await server.get_players()
-> await server.logs.get_access() # you can even get joins AFTER players
+> query = await server.get_info(players=True, access_logs=True)
+> players = query.players
+> # await server.logs.get_access() - you can even get access logs later, order does not matter
 > for player in players:
 >   print(player.joined_at or "no log found :(") # // datetime.datetime(2025, 1, 1, 1, 1, 1, 100000)
 > ```
@@ -184,14 +222,17 @@ async def logs.get_kills() -> List[KillEntry]
 async def logs.get_commands() -> List[CommandEntry]
 ```
 
-Commands can be hard to work with. This is mostly due to how user input can be quite literally *anything* and not much sanitization is done by the game, hence parsing it perfectly is very challenging. `CommandEntry`s tries to do exactly that.  
+Commands can be hard to work with. This is mostly due to how user input can be quite literally *anything* and not much sanitization is done by the game, hence parsing it perfectly is very challenging. `CommandEntry` tries to do exactly that.  
 Each `CommandEntry` contains the author, entry log date/time, and a `Command` instance.  
 
 > [!NOTE]
 > While `Command` is shared between the server and webhook handlers, the parsing logic will vary. The package automatically handles this as command logs and webhook messages use different formatting.  
 
+> [!NOTE]
+> Command logs (both via API and webhook) are designed to work with built-in `:` staff commands only. Custom commands `;` only work with the [ER:LC Event Webhook](https://apidocs.policeroleplay.community/for-developers/v2-api-reference/event-webhook).  
+
 > [!TIP]
-> Wherever possible, use the webhook handler to handle incoming server commands rather than command logs. Command execution webhooks offer much cleaner and predictable formats, but both are still far from perfect (due to the API's design).  
+> Wherever possible, we recommend using the webhook handler to handle incoming server commands rather than fetching command logs. Other than being able to handle commands in real time, command execution webhooks offer much cleaner and predictable formats - both approaches are still far from perfect (due to the API's design).  
 
 ##### `Command` Structure
 
@@ -232,12 +273,18 @@ And to clarify command targets:
 async def logs.get_mod_calls() -> List[ModCallEntry]
 ```
 
+#### Get Emergency Call Logs
+
+```python
+async def logs.get_emergency_calls() -> List[EmergencyCallEntry]
+```
+
 ***
 
 ### Module: Remote Command Execution
 
 > [!NOTE]  
-> This module is relatively large; not all command methods are documented.
+> This module is relatively large; not all command methods are documented. New command are added regularly. If a command is missing support, use `commands.run`.
 
 The `server.commands` module allows you to interact with the PRC ER:LC server remote command execution API.  
 This module provides built-in methods to run most/all remote-supported commands with convenient argument typing.
@@ -245,7 +292,7 @@ This module provides built-in methods to run most/all remote-supported commands 
 ###### Examples of built-in command methods.
 ```python
 await server.commands.kick(targets=["all"]) # // ":kick all"
-await server.commands.kick(["all"]) # // ":kick all" - same as above, no need to specify parameter names
+await server.commands.kick("all") # // ":kick all" - same as above, no need to specify parameter names
 await server.commands.send_pm(targets=["player1", "player2"], text="Hello World!") # // ":pm player1,player2 Hello World!"
 await server.commands.set_time(12) # // ":time 12"
 await server.commands.set_weather(Weather.RAIN) # // ":weather rain"
@@ -258,8 +305,8 @@ The module provides a method to run/execute any remote command, even when no bui
 async def commands.run(
     name: CommandName,
     *,
-    targets: Optional[Sequence[CommandTargetPlayerNameOrId]] = None,
-    args: Optional[List[Union[CommandArg, Player]]] = None,
+    targets: Optional[Union[Sequence[CommandTargetPlayerNameOrId], CommandTargetPlayerNameOrId]] = None,
+    args: Optional[Sequence[Union[CommandArg, CommandTargetPlayerNameOrId]]] = None,
     text: Optional[str] = None,
 )
 ```
@@ -274,12 +321,13 @@ async def commands._raw(command: str)
 ```
 
 ***
-## Webhooks
+
+## Discord Webhook Logs
 The webhook message handler allows you to interact with PRC ER:LC's private server webhook messages. These webhook messages can be configured to be sent to a webhook URL. Currently, the only supported platform is [Discord](https://discord.com/).  
 
-With [Discord's Developer platform](https://discord.dev/), you can either listen for webhook messages via websockets ([Discord Gateway](https://discord.com/developers/docs/events/gateway)) or by fetching via HTTP (Discord REST API) with the 2 most popular options being:
-- querying the Discord webhook's target channel [message history](https://discord.com/developers/docs/resources/message#get-channel-messages), or
-- [fetching the webhook message](https://discord.com/developers/docs/resources/webhook#get-webhook-message) if you somehow got the message ID.
+With [Discord's Developer platform](https://discord.dev/), you can either listen for webhook messages via websockets ([Discord Gateway](https://docs.discord.com/developers/events/gateway)) or by fetching via HTTP (Discord REST API) with the 2 most popular options being:
+- querying the Discord webhook's target channel [message history](https://docs.discord.com/developers/resources/message#get-channel-messages), or
+- [fetching the webhook message](https://docs.discord.com/developers/resources/webhook#get-webhook-message) if you somehow got the message ID.
 
 ###### Get started with the webhook handler.
 ```python
@@ -310,3 +358,32 @@ The message parser has 2 overloads so that you can either pass in the full `embe
 The webhook handler has other helpful methods, notably:
 - `Webhooks.safe_parse` - parse a message does without raising any exception
 - `Webhooks.is_valid` - check whether any input data is valid webhook message data
+
+***
+
+## Webhook Events
+The library includes payload types for ER:LC's [Event Webhook](https://apidocs.policeroleplay.community/for-developers/v2-api-reference/event-webhook) endpoint. This URL will receive real-time `POST` requests that contain a body pertaining to certain supported events from the in-game server.  
+
+You can import all tested payloads as well as the `PUBLIC_KEY` from `prc.api_types.events`. The example below clarifies this:
+
+```python
+from prc.api_types.events import *
+
+# verify body using public key
+your_verification_function(..., PUBLIC_KEY)
+
+# ... your logic verifies the request and sets `body`
+
+body: Any = ...
+payload: EventWebhookPayload = body
+
+# you can access all payload properties
+payload["server"]
+payload["events"]
+
+for event in payload["events"]:
+    if event["event"] == "CustomCommand":
+        event["data"]["argument"]  # fully type safe
+
+        ...
+```
