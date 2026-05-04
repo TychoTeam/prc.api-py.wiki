@@ -13,10 +13,10 @@ from prc import PRC
 client = PRC()
 ```
 
-| **Parameter**         | **Type** | **Description**                                                                                                                                      |
-|-----------------------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `global_key?`         | `string` | PRC API global authorization key, if approved ([large-scale app program](https://apidocs.policeroleplay.community/for-developers/large-scale-apps)). |
-| `default_server_key?` | `string` | Set a default client-wide private server key to use for the private server handler.                                                                  |
+| **Parameter**         | **Type** | **Description**                                                                                                                 |
+|-----------------------|----------|---------------------------------------------------------------------------------------------------------------------------------|
+| `global_key?`         | `string` | PRC API global authorization key, if approved ([large-scale app program](https://apidocs.erlc.gg/guidelines/large-scale-apps)). |
+| `default_server_key?` | `string` | Set a default client-wide private server key to use for the private server handler.                                             |
 
 ***
 ## Reset Global Key
@@ -32,7 +32,7 @@ async def client.reset_key() -> str
 After resetting the global authorization key, the new key will be saved to the client.
 
 ## Private Servers
-The private server handler allows you to interact with PRC [ER:LC private server HTTP APIs](https://apidocs.policeroleplay.community/for-developers/v2-api-reference).
+The private server handler allows you to interact with PRC [ER:LC private server HTTP APIs](https://apidocs.erlc.gg/api-reference).
 
 ###### Get started with the server handler.
 ```python
@@ -41,10 +41,9 @@ server = client.get_server()
 
 | **Parameter**        | **Type**  | **Description**                                                                                                  | **Default**            |
 |----------------------|-----------|------------------------------------------------------------------------------------------------------------------|------------------------|
-| `server_key?`        | `string`  | Your server API key ([retrieve](https://apidocs.policeroleplay.community/#authentication)).                      | `[default_server_key]` |
+| `server_key?`        | `string`  | Your server API key ([retrieve](https://erlc.link/sk)).                                                          | `[default_server_key]` |
 | `ephemeral_ttl?`     | `float`   | How long, in seconds, ephemeral results (i.e, cached responses) are kept before expiring. Set to `0` to disable. | `0`                    |
 | `ignore_global_key?` | `boolean` | Whether to avoid using the global authorization key provided on client initialization.                           | `False`                |
-
 
 By default, all methods in the server handler are cached for `1` second. Since most data returned by the API is *not* live data and is usually cached for certain duration, this is the approach we recommended going with.  
 
@@ -229,7 +228,7 @@ Each `CommandEntry` contains the author, entry log date/time, and a `Command` in
 > While `Command` is shared between the server and webhook handlers, the parsing logic will vary. The package automatically handles this as command logs and webhook messages use different formatting.  
 
 > [!NOTE]
-> Command logs (both via API and webhook) are designed to work with built-in `:` staff commands only. Custom commands `;` only work with the [ER:LC Event Webhook](https://apidocs.policeroleplay.community/for-developers/v2-api-reference/event-webhook).  
+> Command logs (both via API and webhook) are designed to work with built-in `:` staff commands only. Custom commands `;` only work with the [ER:LC Event Webhook](https://apidocs.erlc.gg/api-reference/v2/event-webhook).  
 
 > [!TIP]
 > Wherever possible, we recommend using the webhook handler to handle incoming server commands rather than fetching command logs. Other than being able to handle commands in real time, command execution webhooks offer much cleaner and predictable formats - both approaches are still far from perfect (due to the API's design).  
@@ -362,7 +361,7 @@ The webhook handler has other helpful methods, notably:
 ***
 
 ## Webhook Event Types
-The library includes payload types for ER:LC's [Event Webhook](https://apidocs.policeroleplay.community/for-developers/v2-api-reference/event-webhook) endpoint. This URL will receive real-time `POST` requests that contain a body pertaining to certain supported events from the in-game server.  
+The library includes payload types for ER:LC [Event Webhook](https://apidocs.erlc.gg/api-reference/v2/event-webhook) endpoints. This URL will receive real-time `POST` requests that contain a body pertaining to certain supported events from the in-game server.  
 
 You can import all tested payloads as well as the `PUBLIC_KEY` from `prc.api_types.events`. The example below clarifies this:
 
