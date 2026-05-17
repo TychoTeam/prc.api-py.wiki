@@ -66,7 +66,13 @@ async def two():
 
 This will work as long as the same main client is shared, even across different files.  
 
-Each ER:LC *server* is assigned a unique ID on generation. This unique ID is the non-secret part of the *server key*. The server handler recognizes this unique ID and uses it in its cache; after regenerating a server key (via game server settings) and retrieving the server handler, all data will be properly cached PER server; not per key.
+Every ER:LC *private server* has a unique internal ID used in the API. This unique ID never changes, even when a server key is regenerated.  
+
+A server key contains 2 parts. 1 secret key and the unique server ID.  
+
+The server handler recognizes this unique ID and uses it in its internal cache; after regenerating a server key (via game server settings) and retrieving the server handler, all data will be properly cached per server; not per key.  
+
+**If you restart the python process running your application, all cache will be cleared.**
 
 ***
 
