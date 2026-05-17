@@ -42,7 +42,7 @@ server = client.get_server()
 | **Parameter**        | **Type**  | **Description**                                                                                                  | **Default**            |
 |----------------------|-----------|------------------------------------------------------------------------------------------------------------------|------------------------|
 | `server_key?`        | `string`  | Your server API key ([retrieve](https://erlc.link/sk)).                                                          | `[default_server_key]` |
-| `ephemeral_ttl?`     | `float`   | How long, in seconds, ephemeral results (i.e, cached responses) are kept before expiring. Set to `0` to disable. | `0`                    |
+| `ephemeral_ttl?`     | `float`   | How long, in seconds, ephemeral results (i.e, cached responses) are kept before expiring. Set to `0` to disable. | `1`                    |
 | `ignore_global_key?` | `boolean` | Whether to avoid using the global authorization key provided on client initialization.                           | `False`                |
 
 By default, all methods in the server handler are cached for `1` second. Since most data returned by the API is *not* live data and is usually cached for certain duration, this is the approach we recommended going with.  
