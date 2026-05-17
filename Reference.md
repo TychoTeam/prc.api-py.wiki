@@ -15,7 +15,7 @@ client = PRC()
 
 | **Parameter**         | **Type** | **Description**                                                                                                                 |
 |-----------------------|----------|---------------------------------------------------------------------------------------------------------------------------------|
-| `global_key?`         | `string` | PRC API global authorization key, if approved ([large-scale app program](https://apidocs.erlc.gg/guidelines/large-scale-apps)). |
+| `global_key?`         | `string` | PRC API global authorization key, if approved ([large-scale app program](https://apidocs.erlc.gg/policies/large-apps)). |
 | `default_server_key?` | `string` | Set a default client-wide private server key to use for the private server handler.                                             |
 
 ***
