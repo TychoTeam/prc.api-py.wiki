@@ -228,7 +228,7 @@ Each `CommandEntry` contains the author, entry log date/time, and a `Command` in
 > While `Command` is shared between the server and webhook handlers, the parsing logic will vary. The package automatically handles this as command logs and webhook messages use different formatting.  
 
 > [!NOTE]
-> Command logs (both via API and webhook) are designed to work with built-in `:` staff commands only. Custom commands `;` only work with the [ER:LC Event Webhook](https://apidocs.erlc.gg/api-reference/v2/event-webhook).  
+> Command logs (both via API and webhook) are designed to work with built-in `:` staff commands only. Custom commands `;` only work with the [ER:LC Event Webhook](https://apidocs.erlc.gg/event-webhooks).  
 
 > [!TIP]
 > Wherever possible, we recommend using the webhook handler to handle incoming server commands rather than fetching command logs. Other than being able to handle commands in real time, command execution webhooks offer much cleaner and predictable formats - both approaches are still far from perfect (due to the API's design).  
@@ -361,7 +361,7 @@ The webhook handler has other helpful methods, notably:
 ***
 
 ## Webhook Event Types
-The library includes payload types for ER:LC [Event Webhook](https://apidocs.erlc.gg/api-reference/v2/event-webhook) endpoints. This URL will receive real-time `POST` requests that contain a body pertaining to certain supported events from the in-game server.  
+The library includes payload types for ER:LC [Event Webhook](https://apidocs.erlc.gg/event-webhooks) endpoints. This URL will receive real-time `POST` requests that contain a body pertaining to certain supported events from the in-game server.  
 
 You can import all tested payloads as well as the `PUBLIC_KEY` from `prc.api_types.events`. The example below clarifies this:
 
