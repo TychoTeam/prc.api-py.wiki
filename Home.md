@@ -9,4 +9,4 @@ It provides a convenient way to interact with PRC APIs, including the [private s
 pip install prc.api
 ```
 
-The package has been tested for Python `v3.8+`. It may not work on older versions.
+The package only supports Python version `v3.8+` (and above). It may not work on older versions.
